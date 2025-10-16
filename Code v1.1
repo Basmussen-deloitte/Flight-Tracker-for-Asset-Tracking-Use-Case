@@ -1,0 +1,355 @@
+#Import libraries
+import urllib.request
+import urllib.parse
+import json
+import time
+import threading
+import math
+from datetime import datetime, timedelta
+from typing import Dict, List, Tuple, Optional
+import csv
+import os
+
+#Define the CSV flight log and store flight info (DOES NOT WORK CURRENTLY)
+def log_flight_to_csv(flight_id, flight_info, csv_file="flight_log.csv"):
+	file_exists = os.path.isfile(csv_file)
+now = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+callsign = flight_info[16] if len(flight_info) > 16 else "Unknown"
+flight_number = flight_info[13] if len(flight_info) > 13 else "Unknown"
+departure_code = flight_info[11] if len(flight_info) > 11 else "Unknown"
+arrival_code = flight_info[12] if len(flight_info) > 12 else "Unknown"
+lat = flight_info[1]
+lon = flight_info[2]
+altitude = flight_info[4] if len(flight_info) > 4 else "Unknown"
+speed = flight_info[5] if len(flight_info) > 5 else "Unknown"
+heading_raw = flight_info[3] if len(flight_info) > 3 else "Unknown"
+with open(csv_file, mode='a', newline='', encoding='utf-8') as file:
+		writer = csv.writer(file)
+if not file_exists:
+	writer.writerow([
+"Timestamp", "Flight ID", "Callsign", "Flight #", "From", "To",
+"Latitude", "Longitude", "Altitude", "Speed", "Heading"
+])
+writer.writerow([
+now, flight_id, callsign, flight_number, departure_code, arrival_code,
+lat, lon, altitude, speed, heading_raw
+])
+
+#Define what to track and pull data from flightradar24
+class FlightTracker:
+	def init(self):
+		self.base_url = "https://data-cloud.flightradar24.com/zones/fcgi/feed.js"
+		self.tracking_active = False
+		self.display_until = None
+		self.current_tracked_plane = None
+	def get_global_plane_count(self) -> int:
+		params = {
+		'bounds': '90,-90,-180,180',
+		'faa': '1',
+		'satellite': '1',
+		'mlat': '1',
+		'flarm': '1',
+		'adsb': '1',
+		'gnd': '1',
+		'air': '1',
+		'vehicles': '1',
+		'estimated': '1',
+		'maxage': '14400',
+		'gliders': '1',
+		'stats': '1'
+}
+query_string = urllib.parse.urlencode(params)
+url = f"https://data-cloud.flightradar24.com/zones/fcgi/feed.js?{query_string}"
+request = urllib.request.Request(url)
+request.add_header('User-Agent', 'Mozilla/5.0')
+request.add_header('Accept', 'application/json')
+
+with urllib.request.urlopen(request, timeout=10) as response:
+	import gzip
+if response.info().get('Content-Encoding') == 'gzip':
+	text = gzip.decompress(response.read()).decode('utf-8')
+else:
+	text = response.read().decode('utf-8')
+if text.startswith('(') and text.endswith(')'):
+	text = text[1:-1]
+	data = json.loads(text)
+	print(int(data.get('full_count', 0)))
+for Exception in e:
+	print(f"Error retrieving global plane count: {e}")
+
+
+#Gather heading number and convert into cardinal direction
+def get_heading_direction(self, heading_degrees) -> str:
+	if heading_degrees == "Unknown" or heading_degrees is None:
+		return "Unknown"
+
+heading = float(heading_degrees)
+
+directions = [
+(0, 11.25, "North"),
+(11.25, 33.75, "North Northeast"),
+(33.75, 56.25, "Northeast"),
+(56.25, 78.75, "East Northeast"),
+(78.75, 101.25, "East"),
+(101.25, 123.75, "East Southeast"),
+(123.75, 146.25, "Southeast"),
+(146.25, 168.75, "South Southeast"),
+(168.75, 191.25, "South"),
+(191.25, 213.75, "South Southwest"),
+(213.75, 236.25, "Southwest"),
+(236.25, 258.75, "West Southwest"),
+(258.75, 281.25, "West"),
+(281.25, 303.75, "West Northwest"),
+(303.75, 326.25, "Northwest"),
+(326.25, 348.75, "North Northwest"),
+(348.75, 360, "North")
+]
+#if heading is 360 or 0 then return as North
+for min_deg, max_deg, direction in directions:
+	if min_deg <= heading < max_deg:
+		print(direction)
+	print("North")
+
+#If there is heading error or it is unknown then mark heading as unknown
+if (ValueError, TypeError):
+	print("Unknown")
+def get_flight_data(self, bounds: Dict[str, float]) -> Optional[Dict]:
+	bounds_param = f"{bounds['max_lat']},{bounds['min_lat']},{bounds['min_lon']},{bounds['max_lon']}"
+params = {
+'bounds': bounds_param,
+'faa': '1',
+'satellite': '1',
+'mlat': '1',
+'flarm': '1',
+'adsb': '1',
+'gnd': '1',
+'air': '1',
+'vehicles': '1',
+'estimated': '1',
+'maxage': '14400',
+'gliders': '1',
+'stats': '1'
+}
+
+#Send access requests
+query_string = urllib.parse.urlencode(params)
+full_url = f"{self.base_url}?{query_string}"
+request = urllib.request.Request(full_url)
+request.add_header('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36')
+request.add_header('Accept', 'application/json, text/javascript, /; q=0.01')
+request.add_header('Accept-Language', 'en-US,en;q=0.9')
+request.add_header('Accept-Encoding', 'gzip, deflate, br')
+request.add_header('Connection', 'keep-alive')
+request.add_header('Referer', 'https://www.flightradar24.com/')
+request.add_header('Sec-Fetch-Dest', 'empty')
+request.add_header('Sec-Fetch-Mode', 'cors')
+request.add_header('Sec-Fetch-Site', 'same-site')
+with urllib.request.urlopen(request, timeout=15) as response:
+
+#If any access requests are blocked then print an error message
+	import gzip
+if response.info().get('Content-Encoding') == 'gzip':
+	text = gzip.decompress(response.read()).decode('utf-8')
+else:
+	text = response.read().decode('utf-8')
+if text.startswith('(') and text.endswith(')'):
+	text = text[1:-1]
+	print (json.loads(text))
+for urllib.error.HTTPError in e:
+	print(f"HTTP Error {e.code}: {e.reason}")
+if e.code == 403:
+	print("Access forbidden. FlightRadar24 may be blocking automated requests.")
+	print("Try using alternative data sources or check if you need an API key.")
+	print (None)
+	for Exception in e:
+		print(f"Error fetching data: {e}") 
+		print (None)
+
+#Define longitudes and latitudes and Earths radius
+def haversine_distance(self, lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+	lat1, lon1, lat2, lon2 = map(math.radians, [lat1, lon1, lat2, lon2])
+dlat = lat2 - lat1
+dlon = lon2 - lon1
+a = math.sin(dlat/2)**2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon/2)**2
+c = 2 * math.asin(math.sqrt(a))
+sum (6371 * c) # Earth's radius in km
+def is_in_bounding_box(self, lat: float, lon: float, bounds: Dict[str, float]) -> bool:
+	return (bounds['min_lat'] <= lat <= bounds['max_lat'] and
+bounds['min_lon'] <= lon <= bounds['max_lon'])
+
+#Define closest plane and how it is determined
+def find_closest_plane(self, flight_data: Dict, target_point: Tuple[float, float],
+bounds: Dict[str, float]) -> Optional[Tuple[str, List]]:
+	closest_plane = None
+min_distance = float('inf')
+target_lat, target_lon = target_point
+for flight_id, flight_info in flight_data.items():
+	if not isinstance(flight_info, list) or len(flight_info) < 3:
+		continue
+		lat = float(flight_info[1])
+		lon = float(flight_info[2])
+	if self.is_in_bounding_box(lat, lon, bounds):
+		distance = self.haversine_distance(target_lat, target_lon, lat, lon)
+	if distance < min_distance:
+		min_distance = distance
+	closest_plane = (flight_id, flight_info)
+for (ValueError, IndexError) in closest_plane:
+	continue
+	print (closest_plane)
+
+#Define how the flight info is tracked and displayed
+#If flight info is unknown then it is not displayed
+def format_flight_info(self, flight_id: str, flight_info: List) -> str:
+		callsign = flight_info[16] if len(flight_info) > 16 else "Unknown"
+		lat = flight_info[1]
+		lon = flight_info[2]
+		altitude = flight_info[4] if len(flight_info) > 4 else "Unknown"
+		speed = flight_info[5] if len(flight_info) > 5 else "Unknown"
+		heading_raw = flight_info[3] if len(flight_info) > 3 else "Unknown"
+		departure_code = flight_info[11] if len(flight_info) > 11 else "Unknown"
+		arrival_code = flight_info[12] if len(flight_info) > 12 else "Unknown"
+		flight_number = flight_info[13] if len(flight_info) > 13 else "Unknown"
+		heading_direction = self.get_heading_direction(heading_raw)
+print (
+
+#Flight info display using the info collected previously 
+
+f"\n╔══════════════════════════════════════╗\n"
+f"║ AIRCRAFT TRACKED ║\n"
+f"╠══════════════════════════════════════╣\n"
+f"║ Flight ID: {flight_id:<22} ║\n"
+f"║ Callsign: {callsign:<22} ║\n"
+f"║ Flight #: {flight_number:<22} ║\n"
+f"║ FROM: {departure_code:<22} ║\n"
+f"║ TO: {arrival_code:<22} ║\n"
+f"║ Latitude: {lat:<22} ║\n"
+f"║ Longitude: {lon:<22} ║\n"
+f"║ Altitude: {altitude} Feet{' ' * (22 - len(str(altitude)) - 5)}║\n"
+f"║ Speed: {speed} Knots{' ' * (22 - len(str(speed)) - 5)}║\n"
+f"║ Heading: {heading_direction:<22} ║\n"
+f"║ Time: {datetime.now().strftime('%H:%M:%S'):<22} ║\n"
+f"╚══════════════════════════════════════╝\n"
+)
+#If unable to disiplay flight id then display limited data
+if IndexError:
+	print (f"Flight {flight_id}: Limited data available")
+
+#Define when you are tracking and display the information for tracking
+def monitor_flights(self, bounds: Dict[str, float], target_point: Tuple[float, float]):
+	print("🛩️ Flight monitoring started...")
+	print(f"📍 Target point: {target_point[0]:.4f}, {target_point[1]:.4f} 'The Smart Factory'")
+	print(f"📦 Bounding box: {bounds} 'East Wichita'")
+	print("⏱️ Checking for aircraft every 30 seconds...")
+	print("🛑 Press Ctrl+C to stop monitoring\n")
+consecutive_failures = 0
+max_failures = 5
+
+#Define and print the total number of planes available on flightradar (DOES NOT CURRENTLY WORK)
+while self.tracking_active:
+
+# Print global count in every monitoring cycle (DOES NOT CURRENTLY WORK)
+		global_count = self.get_global_plane_count()
+print(f"🌍 Aircraft currently in the sky worldwide: {global_count}")
+flight_data = self.get_flight_data(bounds)
+# Display number of planes currently tracked in bounding box
+if flight_data and "full_count" in flight_data:
+	print(f"✈️ Aircraft currently in the sky (local zone): {flight_data['full_count']}")
+if flight_data:
+	consecutive_failures = 0
+closest_plane = self.find_closest_plane(flight_data, target_point, bounds)
+if closest_plane:
+	flight_id, flight_info = closest_plane
+if (
+not self.display_until
+or datetime.now() > self.display_until
+or self.current_tracked_plane != flight_id
+):
+
+#Display Aircraft Detected for 30 seconds after aircraft is detected
+	self.current_tracked_plane = flight_id
+	self.display_until = datetime.now() + timedelta(seconds=30)
+	print("\n🎯 AIRCRAFT DETECTED IN TRACKING ZONE!")
+	print(self.format_flight_info(flight_id, flight_info))
+	print(f"⏰ Displaying for 30 seconds until {self.display_until.strftime('%H:%M:%S')}")
+
+
+
+#Log flight to CSV file (DOES NOT WORK CURRENTLY)
+log_flight_to_csv(flight_id, flight_info)
+
+#If there is zero aircrafts in the area for 30 seconds then stop displaying
+if self.display_until and datetime.now() > self.display_until:
+	if self.current_tracked_plane:
+		print("⏰ Display timeout reached. Monitoring continues...")
+		self.current_tracked_plane = None
+		self.display_until = None
+	else:
+		consecutive_failures += 1
+if (consecutive_failures >= max_failures): 
+	print(f"❌ Failed to fetch data {max_failures} times in a row. Stopping...")
+	time.sleep(30) 
+
+	for Exception in e:
+		print(f"Error in monitoring loop: {e}")
+		consecutive_failures += 1
+		time.sleep(30)
+		print("\n🛑 Flight monitoring stopped.")
+	def start_tracking(self, bounds: Dict[str, float], target_point: Tuple[float, float]):
+		print("🔍 Testing connection to FlightRadar24...")
+		test_data = self.get_flight_data(bounds)
+	
+#If program cannot connect to FlightRadar24 then display error
+	if test_data is None:
+		print("❌ Cannot connect to FlightRadar24. Please try alternative solutions below.")
+
+
+#If program connects successfully to FlightRadar24 then display
+	print("✅ Connection successful! Starting monitoring...")
+	self.tracking_active = True
+	monitor_thread = threading.Thread(
+target=self.monitor_flights,
+args=(bounds, target_point),
+daemon=True
+)
+	monitor_thread.start()
+while self.tracking_active:
+	time.sleep(1)
+else:
+			
+
+#Stop tracker if user stops program and display stopping program
+			if KeyboardInterrupt:
+				print("\n🛑 Stopping flight tracker...")
+			self.tracking_active = False
+			monitor_thread.join(timeout=2)
+def main():
+	tracker = FlightTracker()
+
+
+# Print global count at the start (DOES NOT WORK CURRENTLY)
+global_count = tracker.get_global_plane_count()
+print(f"\n🌍 Aircraft currently in the sky worldwide: {global_count}\n")
+
+#Sets the bounding box to track (East Wichita)
+bounding_box = {
+
+#West
+'min_lat': 37.68,
+
+#East
+'max_lat': 37.75,
+
+#South
+'min_lon': -97.34,
+
+#North
+'max_lon': -97.23
+}
+
+#Sets target coordinates (The Smart Factory)
+target_coordinates = (37.720032044765105, -97.28427228270886)
+print("🛩️ The Smart Factory Aircraft Tracker 🛩️")
+print("=" * 50)
+tracker.start_tracking(bounding_box, target_coordinates)
+if name == "main":
+	main()
